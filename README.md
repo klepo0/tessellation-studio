@@ -51,3 +51,7 @@ Orders run from 2 to 8 (_p_ starts at 3 for _p\*q_). Spherical cases are not sup
 | `src/app.js`       | Interface                                     |
 
 The latest design is saved in the browser's local storage. To keep or share one, use **Save or load the design as text**.
+
+## Licence
+
+[MIT](LICENSE)

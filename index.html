@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tessellation studio</title>
+    <meta
+      name="description"
+      content="Design Escher-style tessellations of the plane and the hyperbolic disk."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div id="stage">
+        <canvas id="view" aria-label="Pattern. Drag to move, pinch or scroll to zoom."></canvas>
+      </div>
+      <div id="panel">
+        <div class="row">
+          <h1>Tessellation studio</h1>
+          <button id="undo">Undo</button><button id="redo">Redo</button>
+        </div>
+        <section>
+          <div class="row" id="tools">
+            <button data-t="shape">Shape</button><button data-t="draw">Draw</button
+            ><button data-t="eye">Eye</button><button data-t="erase">Erase</button>
+          </div>
+          <canvas id="ed" aria-label="Tile editor"></canvas>
+          <p id="warn" hidden>The outline crosses itself, so neighbouring tiles overlap.</p>
+          <p id="hint"></p>
+          <div class="row opts" id="oshape">
+            <button id="corner">Make corner</button><button id="del">Delete point</button
+            ><button id="flat">Flatten edges</button>
+          </div>
+          <div class="opts" id="odraw" hidden>
+            <div class="row"><button id="cink">Dark line</button><button id="clight">Light line</button></div>
+            <label class="sl"
+              >Size<input type="range" id="size" min="1" max="10" step="0.5" value="3"
+            /></label>
+          </div>
+          <label class="sl"
+            >Deformation<input type="range" id="amp" min="0" max="1" step="0.01" value="1"
+          /></label>
+        </section>
+        <section>
+          <h2>Start from</h2>
+          <div id="presets"></div>
+        </section>
+        <section>
+          <h2>Symmetry</h2>
+          <select id="group" aria-label="Symmetry type"></select>
+          <div class="row" id="orders"></div>
+          <label class="sl" id="laspect"
+            >Width<input type="range" id="aspect" min="0.4" max="3" step="0.02"
+          /></label>
+          <label class="sl" id="lskew"
+            >Slant<input type="range" id="skew" min="-1" max="1" step="0.02"
+          /></label>
+          <p class="note" id="ginfo"></p>
+        </section>
+        <section>
+          <h2>Colour</h2>
+          <div class="row" id="ncol" role="group" aria-label="Number of colours"></div>
+          <div class="row" id="sw"></div>
+          <div id="pals"></div>
+          <label class="sl">Outline<input type="range" id="line" min="0" max="8" step="0.25" /></label>
+          <p class="note" id="cinfo"></p>
+        </section>
+        <section>
+          <h2>View and export</h2>
+          <label class="sl">Zoom<input type="range" id="zoom" min="-1.6" max="1.6" step="0.02" /></label>
+          <div class="row">
+            <button id="home">Recentre</button
+            ><span class="row"
+              ><button id="xpdf">PDF</button><button id="xsvg">SVG</button
+              ><button id="xpng">PNG</button></span
+            ><button id="csvg">Copy SVG</button>
+          </div>
+          <p class="note">PDF and SVG are vector files; the PDF goes straight into \includegraphics.</p>
+          <details>
+            <summary style="min-height: 44px; padding-top: 12px; cursor: pointer">
+              Save or load the design as text
+            </summary>
+            <textarea id="code" aria-label="Design text" spellcheck="false"></textarea>
+            <div class="row">
+              <button id="cget">Copy design</button><button id="cset">Load design</button>
+            </div>
+          </details>
+          <p class="note" id="msg" role="status"></p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

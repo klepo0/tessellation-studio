@@ -6,6 +6,7 @@ import { build, crosses, place } from "./tile.js";
 import { PALS, PRE, clean, pt } from "./designs.js";
 import { cv, paint, rebase, start, unit } from "./render.js";
 import { pdfOut, svgOut } from "./export.js";
+import { stlOut } from "./stl.js";
 const $ = (i) => document.getElementById(i),
   { hypot, min, max, round } = Math;
 let D = PRE.Rays(),
@@ -85,7 +86,12 @@ function drawEd() {
     m = (M, P) => P.flatMap((z) => e2s(app(M, z, G.K)));
   x.clearRect(0, 0, w, h);
   x.globalAlpha = 0.22;
-  G.N.forEach((M, j) => T.poly(m(M, G.poly), D.pal[col ? col[j][0] : 1 + (j % (D.n - 1))]));
+  G.N.forEach((M, j) => {
+    const L = m(M, G.poly);
+    // On the sphere a neighbour can reach the point at infinity.
+    if (G.K >= 0 || L.every((v) => Math.abs(v) < 6 * (w + h)))
+      T.poly(L, D.pal[col ? col[j][0] : 1 + (j % (D.n - 1))]);
+  });
   x.globalAlpha = 1;
   const L = m(ID, G.poly),
     C = (k) => (k == "light" ? D.light : D.ink);
@@ -197,7 +203,14 @@ function ui() {
         `<span class="step" role="group" aria-label="Order ${k}"><button data-k="${k}" data-v="-1" aria-label="Lower ${k}">−</button><b>${D[k]}</b><button data-k="${k}" data-v="1" aria-label="Raise ${k}">+</button></span>`,
     )
     .join("");
-  const geo = G.K ? "Hyperbolic plane, Poincaré disk." : "Euclidean plane.";
+  const geo =
+    G.K > 0
+      ? "Hyperbolic plane, Poincaré disk."
+      : G.K < 0
+        ? `Sphere, ${round(-2 / curv(D))} tiles.`
+        : "Euclidean plane.";
+  $("spin").hidden = $("xstl").hidden = $("ballnote").hidden = G.K >= 0;
+  $("spin").setAttribute("aria-pressed", spin);
   $("ginfo").textContent =
     D.g == "rot"
       ? `${geo} Orbifold ${D.p}${D.q}${D.r}: rotation centres of order ${D.p}, ${D.q} and ${D.r}.`
@@ -419,15 +432,17 @@ vc.onpointermove = (e) => {
       let z = [(p[0] - r.width / 2) / Z, (r.height / 2 - p[1]) / Z],
         m = hypot(...z);
       if (G.K && m > 0.93) z = z.map((v) => (v * 0.93) / m);
-      return z;
+      return G.K < 0 ? z.map((v) => v / (1 + Math.sqrt(1 - min(m, 0.93) ** 2))) : z;
     },
     a = f(o),
     b = f(n);
   V = norm(comp(comp(tr(b, G.K), tr([-a[0], -a[1]], G.K), G.K), V, G.K), G.K);
-  const S = scene();
-  rebase(S);
-  V = S.V;
-  bp = S.bp;
+  if (G.K >= 0) {
+    const S = scene();
+    rebase(S);
+    V = S.V;
+    bp = S.bp;
+  }
   queue(1);
 };
 vc.onpointerup = vc.onpointercancel = (e) => {
@@ -478,15 +493,6 @@ $("group").onchange = (e) =>
     D.g = e.target.value;
     sel = null;
     zoom = 0;
-    if (D.g == "mir" && curv(D) < -1e-9) {
-      D.p = 4;
-      D.q = 3;
-    }
-    if (D.g == "rot" && curv(D) < -1e-9) {
-      D.p = 4;
-      D.q = 4;
-      D.r = 2;
-    }
     if (D.g == "hex") {
       D.aspect = 1;
       D.skew = 0;
@@ -495,14 +501,8 @@ $("group").onchange = (e) =>
 $("orders").onclick = (e) => {
   const { k, v } = e.target.dataset;
   if (!k) return;
-  const n = D[k] + +v,
-    lo = D.g == "mir" && k == "p" ? 3 : 2;
-  if (n < lo || n > 8) return;
-  edit(() => {
-    D[k] = n;
-    const o = (D.g == "mir" ? ["q", "p"] : ["q", "p", "r"]).filter((x) => x != k);
-    while (curv(D) < -1e-9) D[o.find((x) => D[x] < 8)]++;
-  });
+  const n = D[k] + +v;
+  if (n >= 2 && n <= 8) edit(() => (D[k] = n));
 };
 let pend = null;
 for (const k of ["aspect", "skew", "amp", "line"]) {
@@ -612,7 +612,18 @@ $("cset").onclick = () => {
     say("That text isn’t a design from this studio.");
   }
 };
+// Inside Claude, downloads go through the host; elsewhere through a link.
+let host = null;
+window.claude
+  ?.use?.("downloads")
+  .then((d) => (host = d))
+  .catch(() => {});
 const save = (ext, blob) => {
+  if (host)
+    return host.save({ filename: "tessellation." + ext, data: blob }).then(
+      () => say("Saved tessellation." + ext + "."),
+      () => say("Not saved."),
+    );
   const l = document.createElement("a");
   l.href = URL.createObjectURL(blob);
   l.download = "tessellation." + ext;
@@ -630,6 +641,22 @@ $("xpng").onclick = () => {
   paint(cv(x), scene(), 1000, 1000, 1);
   c.toBlob((b) => save("png", b), "image/png");
 };
+$("xstl").onclick = () => save("stl", new Blob([stlOut(scene())], { type: "model/stl" }));
+let spin = false;
+const turn = () => {
+  if (!spin || G.K >= 0) {
+    spin = false;
+    return ui();
+  }
+  V = norm(comp(tr([0.004, 0], -1), V, -1), -1);
+  drawView();
+  requestAnimationFrame(turn);
+};
+$("spin").onclick = () => {
+  spin = !spin;
+  ui();
+  if (spin) turn();
+};
 try {
   D = clean(JSON.parse(localStorage.getItem(KEY)));
 } catch {}
@@ -639,3 +666,4 @@ const ro = new ResizeObserver(() => queue());
 ro.observe(vc);
 ro.observe(ec);
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => queue());
+addEventListener("themechange", () => queue());

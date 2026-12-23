@@ -1,7 +1,7 @@
 // Perfect colourings: homomorphisms sigma from the symmetry group to S_n such that
 // tile g gets colour sigma(g)(0) and edge-neighbours always differ. colouring(d, G, n)
 // returns the permutation of each edge-neighbour, or null when none exists.
-import { ID, app, comp } from "./geometry.js";
+import { ID, at, comp } from "./geometry.js";
 const { abs, round } = Math;
 export const pmul = (a, b) => b.map((i) => a[i]),
   pinv = (a) => {
@@ -25,18 +25,18 @@ export function colouring(d, G, n) {
     all = perms(n),
     near = [],
     seen = {},
-    H = (z) => round(z[0] * 1e4) + "," + round(z[1] * 1e4),
+    H = (z) => z.map((v) => round(v * 1e4 + 0.317)).join(),
     V = new Set(G.C.map(H));
   let q = [[ID, []]];
   seen[H(G.c)] = 1;
   for (let i = 0; i < q.length && q.length < 700; i++)
     G.N.forEach((M, j) => {
       const g = comp(q[i][0], M, G.K),
-        h = H(app(g, G.c, G.K));
+        h = H(at(g, G.c, G.K));
       if (seen[h]) return;
       seen[h] = 1;
       const u = [...q[i][1], ...G.nb[j]];
-      if (!G.C.some((c) => V.has(H(app(g, c, G.K))))) return;
+      if (!G.C.some((c) => V.has(H(at(g, c, G.K))))) return;
       q.push([g, u]);
       near.push(u);
     });

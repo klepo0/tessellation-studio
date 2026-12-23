@@ -1,6 +1,6 @@
 // Design format, palettes, presets and validation of loaded designs.
 import { div } from "./geometry.js";
-import { TYPES, curv, group } from "./groups.js";
+import { TYPES, group } from "./groups.js";
 const { cos, sin, min, max, round } = Math;
 export const PALS = [
   ["#f2c14e", "#e76f51", "#e9f1ec", "#2f8f9d", "#7b4b94"],
@@ -218,6 +218,24 @@ export const PRE = {
         pt(0.64, 0.02),
       ]),
     }),
+  "Ray ball": () => ({ ...PRE.Rays(), p: 3, q: 2, n: 3 }),
+  "Swirl ball": () => ({
+    ...PRE.Swirl(),
+    p: 5,
+    q: 3,
+    pal: PALS[0],
+    deco: [{ t: "e", x: 0.3, y: 0.25, r: 0.07 }],
+  }),
+  "Beach ball": () =>
+    base({
+      g: "mir",
+      p: 2,
+      q: 3,
+      n: 2,
+      pal: PALS[1],
+      line: 1,
+      e: [[pt(0.25, 0.09), pt(0.5, -0.05), pt(0.75, 0.05)]],
+    }),
 };
 export const clean = (d) => {
   const b = base({}),
@@ -239,7 +257,6 @@ export const clean = (d) => {
     ["line", 0, 8],
   ])
     o[k] = num(d[k], a, z, b[k]);
-  if (o.g == "mir") o.p = max(3, o.p);
   o.pal = b.pal.map((c, i) => hex(d.pal?.[i], c));
   o.ink = hex(d.ink, b.ink);
   o.light = hex(d.light, b.light);
@@ -256,6 +273,5 @@ export const clean = (d) => {
           p: s.p.slice(0, 2000).map((v) => num(v, -3, 3, 0)),
         },
   );
-  if (curv(o) < -1e-9) throw 0;
   return o;
 };

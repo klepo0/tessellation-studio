@@ -5,7 +5,7 @@
     <title>Tessellation studio</title>
     <meta
       name="description"
-      content="Design Escher-style tessellations of the plane and the hyperbolic disk."
+      content="Design Escher-style tessellations of the sphere, the plane and the hyperbolic disk."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link
@@ -74,13 +74,16 @@
           <h2>View and export</h2>
           <label class="sl">Zoom<input type="range" id="zoom" min="-1.6" max="1.6" step="0.02" /></label>
           <div class="row">
-            <button id="home">Recentre</button
+            <button id="home">Recentre</button><button id="spin" hidden>Spin</button
             ><span class="row"
-              ><button id="xpdf">PDF</button><button id="xsvg">SVG</button
-              ><button id="xpng">PNG</button></span
+              ><button id="xpdf">PDF</button><button id="xsvg">SVG</button><button id="xpng">PNG</button
+              ><button id="xstl" hidden>STL</button></span
             ><button id="csvg">Copy SVG</button>
           </div>
           <p class="note">PDF and SVG are vector files; the PDF goes straight into \includegraphics.</p>
+          <p class="note" id="ballnote" hidden>
+            STL is a 60 mm ball for 3D printing, with the lines cut as grooves.
+          </p>
           <details>
             <summary style="min-height: 44px; padding-top: 12px; cursor: pointer">
               Save or load the design as text

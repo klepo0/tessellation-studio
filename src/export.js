@@ -1,5 +1,5 @@
 // Vector export: SVG, and a minimal single-page PDF written by hand.
-import { paint } from "./render.js";
+import { SHADE, paint } from "./render.js";
 export const n2 = (v) => +v.toFixed(2);
 export function svgOut(S, w, h) {
   const o = [],
@@ -14,6 +14,10 @@ export function svgOut(S, w, h) {
       clip: (L) =>
         o.push(`<clipPath id="c${++id}"><path d="${p(L, 1)}"/></clipPath><g clip-path="url(#c${id})">`),
       unclip: () => o.push("</g>"),
+      shade: (x, y, r) =>
+        o.push(
+          `<radialGradient id="ball" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}" fx="${x - r * 0.35}" fy="${y - r * 0.4}">${SHADE.map(([s, f, a]) => `<stop offset="${s}" stop-color="${f ? "#fff" : "#000"}" stop-opacity="${a}"/>`).join("")}</radialGradient><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ball)"/>`,
+        ),
     },
     S,
     w,

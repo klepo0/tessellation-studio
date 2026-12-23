@@ -1,10 +1,13 @@
 // Symmetry types. group(d) returns the undeformed tile of design d:
 //   C corners, E base edges, S sides (edge, isometry, reversed), gens generators,
 //   nb edge-neighbours as words in the generators (N: as isometries),
-//   rel/ord a presentation, m the tile's own mirror, K curvature flag, c centre, s radius.
+//   rel/ord a presentation, m the tile's own mirror, K geometry (see geometry.js), c centre, s radius.
 import { ID, about, app, comp, inv, tr } from "./geometry.js";
 const PI = Math.PI,
-  { cos, sin, hypot, max, acosh, tanh } = Math;
+  { cos, sin, hypot, max, acosh, tanh, acos, tan } = Math;
+// Inverse of the side length's cosine, and distance to disk radius, in each curved geometry.
+const arc = (K, v) => (K > 0 ? acosh(v) : acos(max(-1, v))),
+  rad = (K, v) => (K > 0 ? tanh(v) : tan(v));
 export const TYPES = [
   ["p2", "Half turns (p2)"],
   ["cm", "Mirror creature (cm)"],
@@ -20,7 +23,7 @@ export function group(d) {
   const W = d.aspect,
     k = d.skew,
     w = (...a) => a;
-  let K = curv(d) > 1e-9 ? 1 : 0,
+  let K = curv(d) > 1e-9 ? 1 : curv(d) < -1e-9 ? -1 : 0,
     G;
   if (d.g == "p1" || d.g == "p2" || d.g == "pg") {
     const a = [W, 0],
@@ -150,9 +153,9 @@ export function group(d) {
       c = PI / d.r;
     let x, l;
     if (K) {
-      const f = (p, q, r) => acosh((cos(r) + cos(p) * cos(q)) / (sin(p) * sin(q)));
-      x = tanh(f(a, b, c) / 4);
-      l = tanh(f(a, c, b) / 2);
+      const f = (p, q, r) => arc(K, (cos(r) + cos(p) * cos(q)) / (sin(p) * sin(q)));
+      x = rad(K, f(a, b, c) / 4);
+      l = rad(K, f(a, c, b) / 2);
     } else {
       x = 0.7;
       l = (1.4 * sin(b)) / sin(c);
@@ -185,8 +188,8 @@ export function group(d) {
       b = PI / 2 / d.q;
     let x, h;
     if (K) {
-      x = tanh(acosh(cos(a) / sin(b)) / 2);
-      h = tanh(acosh(cos(b) / sin(a)) / 2);
+      x = rad(K, arc(K, cos(a) / sin(b)) / 2);
+      h = rad(K, arc(K, cos(b) / sin(a)) / 2);
     } else {
       x = sin(a);
       h = cos(a);

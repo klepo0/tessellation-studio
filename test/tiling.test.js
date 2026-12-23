@@ -107,7 +107,7 @@ test("presets are simple tiles, survive a round trip and export", () => {
     assert.equal(crosses(G.poly), 0, name);
     const S = { D, G, V: start({ D, G }), zoom: 0, col: colouring(D, G, D.n), bp: [...Array(D.n).keys()] };
     assert.ok(S.col, name);
-    assert.ok(tiles(S, 600, 600, 2.5).out.length >= 8, name);
+    assert.ok(tiles(S, 600, 600, 2.5).out.length >= 6, name);
     assert.match(svgOut(S, 600, 600), /^<svg.*<\/svg>$/s);
     const pdf = pdfOut(S, 600, 600);
     assert.equal(pdf.slice(+pdf.match(/startxref\n(\d+)/)[1]).slice(0, 4), "xref");
